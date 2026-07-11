@@ -81,6 +81,7 @@ func (s *Server) Run(ctx context.Context) {
 	mux.HandleFunc("POST /filters/add", s.requireAuth(s.addFilterHandler))
 	mux.HandleFunc("POST /filters/update", s.requireAuth(s.updateFilterHandler))
 	mux.HandleFunc("POST /filters/delete", s.requireAuth(s.deleteFilterHandler))
+	mux.HandleFunc("POST /ytdlp/update", s.requireAuth(s.updateYtDlpHandler))
 
 	mux.HandleFunc("GET /", s.requireAuth(s.homePage))
 
@@ -116,8 +117,5 @@ func (s *Server) homePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stats, _ := s.DB.GetStats()
-	tmplMap["home.html"].ExecuteTemplate(w, "layout", map[string]any{
-		"Stats": stats,
-	})
+	s.renderHome(w, r, "", false)
 }
