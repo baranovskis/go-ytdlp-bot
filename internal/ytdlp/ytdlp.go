@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
+	"time"
+
 	"github.com/baranovskis/go-ytdlp-bot/internal/config"
 	"github.com/lrstanley/go-ytdlp"
 	"github.com/rs/zerolog"
-	"time"
 )
 
 type YtDlp struct {
@@ -73,6 +75,29 @@ func Init(cfg *config.Config, log zerolog.Logger) *YtDlp {
 
 func (b *YtDlp) Cookies(file string) {
 	b.Command.Cookies(file)
+}
+
+// InstalledVersion returns the version of the yt-dlp binary currently in use
+// (e.g. "2026.03.17"). It shells out to `yt-dlp --version` using the binary
+// that go-ytdlp resolved at startup.
+func InstalledVersion(ctx context.Context) (string, error) {
+	r, err := ytdlp.New().Version(ctx)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(r.Stdout), nil
+}
+
+// Update upgrades the yt-dlp binary in place to the latest stable release and
+// returns yt-dlp's own output describing what happened. The upgraded binary is
+// picked up immediately by subsequent downloads in this process.
+func Update(ctx context.Context) (string, error) {
+	r, err := ytdlp.New().UpdateTo(ctx, "stable@latest")
+	if r != nil {
+		out := strings.TrimSpace(r.Stdout + "\n" + r.Stderr)
+		return out, err
+	}
+	return "", err
 }
 
 func (b *YtDlp) Run(ctx context.Context, url ...string) (*Info, error) {

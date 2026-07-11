@@ -23,6 +23,30 @@
 </div>
 {{end}}
 
+<div class="bg-white rounded-lg shadow p-5 sm:p-6 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h3 class="font-semibold text-lg mb-1">yt-dlp Engine</h3>
+            <p class="text-gray-500 text-sm">
+                Installed version:
+                {{if .YtDlpVersion}}<span class="font-mono text-gray-800">{{.YtDlpVersion}}</span>{{else}}<span class="text-red-600">unknown</span>{{end}}
+            </p>
+            <p class="text-gray-400 text-xs mt-1">Update if sites like Instagram stop working. No restart required.</p>
+        </div>
+        <form method="POST" action="/ytdlp/update"
+              onsubmit="var b=this.querySelector('button');b.textContent='Updating…';b.classList.add('opacity-60','cursor-wait');">
+            <button type="submit" class="bg-gray-900 text-white hover:bg-gray-700 px-4 py-2 rounded text-sm font-medium whitespace-nowrap">
+                Update to latest
+            </button>
+        </form>
+    </div>
+    {{if .UpdateResult}}
+    <div class="mt-4 rounded border p-3 {{if .UpdateOK}}border-green-300 bg-green-50{{else}}border-red-300 bg-red-50{{end}}">
+        <pre class="text-xs whitespace-pre-wrap break-words {{if .UpdateOK}}text-green-800{{else}}text-red-800{{end}}">{{.UpdateResult}}</pre>
+    </div>
+    {{end}}
+</div>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
     <a href="/downloads" class="bg-white rounded-lg shadow p-5 sm:p-6 block hover:shadow-md transition-shadow">
         <h3 class="font-semibold text-lg mb-1">Downloads</h3>

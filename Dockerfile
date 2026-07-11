@@ -18,6 +18,10 @@ RUN apk update && apk upgrade && apk add --no-cache ffmpeg
 
 WORKDIR /app
 
+# Keep the downloaded yt-dlp binary in the persisted data volume so dashboard
+# updates survive container restarts.
+ENV XDG_CACHE_HOME=/app/data/cache
+
 COPY --from=builder /go-ytdlp-bot /go-ytdlp-bot
 COPY config.yaml.example ./config.yaml
 
@@ -33,6 +37,10 @@ RUN apk update && apk upgrade && apk add --no-cache \
     mesa-va-gallium
 
 WORKDIR /app
+
+# Keep the downloaded yt-dlp binary in the persisted data volume so dashboard
+# updates survive container restarts.
+ENV XDG_CACHE_HOME=/app/data/cache
 
 COPY --from=builder /go-ytdlp-bot /go-ytdlp-bot
 COPY config.yaml.example ./config.yaml

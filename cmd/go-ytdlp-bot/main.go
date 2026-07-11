@@ -16,7 +16,10 @@ import (
 )
 
 func main() {
-	ytdlp.MustInstall(context.TODO(), nil)
+	// Download yt-dlp on first run. AllowVersionMismatch lets a binary that was
+	// updated from the dashboard (and cached in a persisted volume) survive a
+	// restart instead of being reverted to the version pinned by go-ytdlp.
+	ytdlp.MustInstall(context.TODO(), &ytdlp.InstallOptions{AllowVersionMismatch: true})
 
 	configPath := flag.String("c", "./config.yaml", "path to go-ytdlp-bot config")
 	flag.Parse()
